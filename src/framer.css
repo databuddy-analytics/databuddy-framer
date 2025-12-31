@@ -17,6 +17,7 @@ body,
 :root {
   --framer-color-bg: #fff;
   --framer-color-bg-secondary: #f5f5f5;
+  --framer-color-bg-tertiary: #e8e8e8;
   --framer-color-text: #1a1a1a;
   --framer-color-text-secondary: #666;
   --framer-color-text-tertiary: #999;
@@ -31,6 +32,7 @@ body,
 :root:has([data-framer-theme="dark"]) {
   --framer-color-bg: #1a1a1a;
   --framer-color-bg-secondary: #2a2a2a;
+  --framer-color-bg-tertiary: #333;
   --framer-color-text: #fff;
   --framer-color-text-secondary: #999;
   --framer-color-text-tertiary: #666;
@@ -45,6 +47,7 @@ body,
   :root {
     --framer-color-bg: #1a1a1a;
     --framer-color-bg-secondary: #2a2a2a;
+    --framer-color-bg-tertiary: #333;
     --framer-color-text: #fff;
     --framer-color-text-secondary: #999;
     --framer-color-text-tertiary: #666;
@@ -169,12 +172,12 @@ button,
 }
 
 .framer-button-secondary {
-  background: var(--framer-color-bg-secondary);
-  color: var(--framer-color-text);
+  background: var(--framer-color-bg-secondary) !important;
+  color: var(--framer-color-text) !important;
 }
 
 .framer-button-secondary:hover {
-  background: var(--framer-color-border);
+  background: var(--framer-color-bg-tertiary) !important;
 }
 
 .framer-button-secondary:active {
