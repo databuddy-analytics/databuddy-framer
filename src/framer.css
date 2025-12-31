@@ -174,18 +174,7 @@ button,
 }
 
 .framer-button-secondary:hover {
-  background: #e0e0e0;
-}
-
-[data-framer-theme="dark"] .framer-button-secondary:hover,
-:root:has([data-framer-theme="dark"]) .framer-button-secondary:hover {
   background: var(--framer-color-border);
-}
-
-@media (prefers-color-scheme: dark) {
-  .framer-button-secondary:hover {
-    background: var(--framer-color-border);
-  }
 }
 
 .framer-button-secondary:active {
