@@ -266,3 +266,11 @@ main {
     @apply bg-background text-foreground;
   }
 }
+
+/* Custom tooltip styling for larger tooltips */
+.tooltip-large {
+  max-width: 280px;
+  padding: 12px 16px;
+  font-size: 13px;
+  line-height: 1.5;
+}
