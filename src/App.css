@@ -269,8 +269,10 @@ main {
 
 /* Custom tooltip styling for larger tooltips */
 .tooltip-large {
-  max-width: 280px;
-  padding: 12px 16px;
-  font-size: 13px;
-  line-height: 1.5;
+  max-width: 15rem;
+  padding: 0.625rem 0.875rem;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  background-color: var(--popover);
+  color: var(--popover-foreground);
 }
