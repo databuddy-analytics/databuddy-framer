@@ -172,12 +172,16 @@ button,
 }
 
 .framer-button-secondary {
-  background: var(--framer-color-bg-secondary) !important;
-  color: var(--framer-color-text) !important;
+  background: var(--framer-color-bg-secondary);
+  color: var(--framer-color-text);
 }
 
-.framer-button-secondary:hover {
-  background: var(--framer-color-bg-tertiary) !important;
+[data-framer-theme="light"] .framer-button-secondary:hover {
+  background: var(--framer-color-bg-tertiary);
+}
+
+[data-framer-theme="dark"] .framer-button-secondary:hover {
+  background: var(--framer-color-bg-tertiary);
 }
 
 .framer-button-secondary:active {
