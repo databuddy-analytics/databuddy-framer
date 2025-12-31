@@ -41,7 +41,7 @@ function OptionRow({ option, checked, disabled, onChange }: OptionRowProps) {
         <span>{option.label}</span>
         <Tooltip>
           <TooltipTrigger render={<Info className="info-icon" />} />
-          <TooltipContent side="top">
+          <TooltipContent side="top" className="max-w-sm px-4 py-3 text-sm">
             <p>{option.description}</p>
           </TooltipContent>
         </Tooltip>
