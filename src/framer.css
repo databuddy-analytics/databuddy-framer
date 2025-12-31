@@ -204,3 +204,15 @@ button,
 .framer-hide-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* Tooltip overrides for Framer theme compatibility */
+[data-slot="tooltip-content"] {
+  background-color: var(--tooltip-bg) !important;
+  color: var(--tooltip-text) !important;
+}
+
+[data-slot="tooltip-content"] [data-slot="tooltip-arrow"],
+[data-slot="tooltip-content"] > div {
+  background-color: var(--tooltip-bg) !important;
+  fill: var(--tooltip-bg) !important;
+}
