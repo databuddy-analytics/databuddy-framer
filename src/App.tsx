@@ -1,14 +1,14 @@
 import { CaretDownIcon } from "@phosphor-icons/react";
 import { framer, useIsAllowedTo } from "framer-plugin";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import "./framer.css";
 import "./App.css";
 
 import { Checkbox } from "./components/ui/checkbox";
 import { LabelWithTooltip } from "./components/ui/label";
 import { useCustomCode } from "./hooks/use-custom-code";
-import { useComponentFile } from "./hooks/use-overrides";
-import { installComponents, removeComponents } from "./lib/overrides";
+import { useComponentFile } from "./hooks/use-component-file";
+import { installComponents, removeComponents } from "./lib/components";
 import {
   getDatabuddyDashboardUrl,
   isValidHttpUrl,
@@ -117,6 +117,8 @@ export function App() {
   const [skipPatterns, setSkipPatterns] = useState("");
   const [maskPatterns, setMaskPatterns] = useState("");
   const [showSelfHosted, setShowSelfHosted] = useState(false);
+  const clientIdRef = useRef(clientId);
+  clientIdRef.current = clientId;
 
   const isLoading = !customCode || settings === null;
   const isInstalled = customCode?.headEnd?.html != null;
@@ -182,7 +184,7 @@ export function App() {
         label: "Open Dashboard",
         onAction: async () => {
           const dashboardUrl = await getDatabuddyDashboardUrl();
-          window.open(`${dashboardUrl}/${clientId}`, "_blank");
+          window.open(`${dashboardUrl}/${clientIdRef.current}`, "_blank");
         },
       },
       {
@@ -213,12 +215,7 @@ export function App() {
           ),
       },
     ]);
-  }, [
-    clientId,
-    handleInstallComponents,
-    handleRemoveComponents,
-    componentsInstalled,
-  ]);
+  }, [handleInstallComponents, handleRemoveComponents, componentsInstalled]);
 
   const handleSettingChange = useCallback(
     async (id: string, checked: boolean) => {

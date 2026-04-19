@@ -50,6 +50,19 @@ async function createDataAttributes(): Promise<string> {
   return attributes.join("\n    ");
 }
 
+function escapeAttr(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function attr(name: string, value: string): string {
+  return `\n    ${name}="${escapeAttr(value)}"`;
+}
+
 export async function createScript(): Promise<string> {
   const clientId =
     (await framer.getPluginData(`${SETTING_PREFIX}clientId`)) ?? "";
@@ -66,33 +79,37 @@ export async function createScript(): Promise<string> {
   const scriptUrl = isDebug === "true" ? DEBUG_SCRIPT_URL : SCRIPT_URL;
   const dataAttributes = await createDataAttributes();
   const attrString = dataAttributes ? `\n    ${dataAttributes}` : "";
-  const apiUrlAttr = customApiUrl ? `\n    data-api-url="${customApiUrl}"` : "";
-  const disabledAttr =
-    isDisabled === "true" ? `\n    data-disabled="true"` : "";
 
-  const samplingRate = await framer.getPluginData(
+  const samplingRaw = await framer.getPluginData(
     `${SETTING_PREFIX}samplingRate`
   );
+  const samplingNumber = samplingRaw ? Number(samplingRaw) : Number.NaN;
+  const includeSampling =
+    Number.isFinite(samplingNumber) &&
+    samplingNumber >= 0 &&
+    samplingNumber < 1;
+
   const skipPatterns = await framer.getPluginData(
     `${SETTING_PREFIX}skipPatterns`
   );
   const maskPatterns = await framer.getPluginData(
     `${SETTING_PREFIX}maskPatterns`
   );
-  const samplingAttr =
-    samplingRate && samplingRate !== "1"
-      ? `\n    data-sampling-rate="${samplingRate}"`
+
+  const apiUrlAttr =
+    customApiUrl && isValidHttpUrl(customApiUrl)
+      ? attr("data-api-url", customApiUrl)
       : "";
-  const skipAttr = skipPatterns
-    ? `\n    data-skip-patterns='${skipPatterns}'`
+  const disabledAttr =
+    isDisabled === "true" ? `\n    data-disabled="true"` : "";
+  const samplingAttr = includeSampling
+    ? attr("data-sampling-rate", String(samplingNumber))
     : "";
-  const maskAttr = maskPatterns
-    ? `\n    data-mask-patterns='${maskPatterns}'`
-    : "";
+  const skipAttr = skipPatterns ? attr("data-skip-patterns", skipPatterns) : "";
+  const maskAttr = maskPatterns ? attr("data-mask-patterns", maskPatterns) : "";
 
   return `<script
-    src="${scriptUrl}"
-    data-client-id="${clientId}"${apiUrlAttr}${disabledAttr}${samplingAttr}${skipAttr}${maskAttr}${attrString}
+    src="${scriptUrl}"${attr("data-client-id", clientId)}${apiUrlAttr}${disabledAttr}${samplingAttr}${skipAttr}${maskAttr}${attrString}
     crossorigin="anonymous"
     async
 ></script>`;
