@@ -40,7 +40,7 @@ export const trackingOptions: TrackingOptions<TrackingFields> = {
     {
       id: "webVitals",
       label: "Web Vitals",
-      description: "Track Core Web Vitals (LCP, FID, CLS, INP)",
+      description: "Track Core Web Vitals (LCP, CLS, FCP, TTFB, INP)",
       default: false,
     },
     {
@@ -50,9 +50,17 @@ export const trackingOptions: TrackingOptions<TrackingFields> = {
       default: false,
     },
     {
-      id: "scrollDepth",
-      label: "Scroll Depth",
-      description: "Track how far users scroll on pages",
+      id: "usePixel",
+      label: "Pixel Transport",
+      description:
+        "Send events via a tracking pixel for maximum compatibility with strict CSPs and ad blockers",
+      default: false,
+    },
+    {
+      id: "ignoreBotDetection",
+      label: "Ignore Bot Detection",
+      description:
+        "Disable built-in bot filtering. Use for end-to-end testing; leave off in production",
       default: false,
     },
   ],

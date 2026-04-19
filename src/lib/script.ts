@@ -8,17 +8,26 @@ const attributeMap: Record<string, string> = {
   outboundLinks: "data-track-outgoing-links",
   interactions: "data-track-interactions",
   performance: "data-track-performance",
-  scrollDepth: "data-track-scroll-depth",
   webVitals: "data-track-web-vitals",
   errors: "data-track-errors",
+  usePixel: "data-use-pixel",
+  ignoreBotDetection: "data-ignore-bot-detection",
 };
 
-const DEFAULT_CDN_URL = "https://cdn.databuddy.cc/databuddy.js";
+const SCRIPT_URL = "https://cdn.databuddy.cc/databuddy.js";
+const DEBUG_SCRIPT_URL = "https://cdn.databuddy.cc/databuddy-debug.js";
 const DEFAULT_DASHBOARD_URL = "https://app.databuddy.cc/websites";
 
-export async function getDatabuddyScriptUrl(): Promise<string> {
-  const customUrl = await framer.getPluginData(`${SETTING_PREFIX}customCdnUrl`);
-  return customUrl || DEFAULT_CDN_URL;
+export function isValidHttpUrl(value: string): boolean {
+  if (!value) {
+    return true;
+  }
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
 }
 
 export async function getDatabuddyDashboardUrl(): Promise<string> {
@@ -49,13 +58,41 @@ export async function createScript(): Promise<string> {
     return "";
   }
 
-  const scriptUrl = await getDatabuddyScriptUrl();
+  const customApiUrl = await framer.getPluginData(
+    `${SETTING_PREFIX}customApiUrl`
+  );
+  const isDisabled = await framer.getPluginData(`${SETTING_PREFIX}disabled`);
+  const isDebug = await framer.getPluginData(`${SETTING_PREFIX}debug`);
+  const scriptUrl = isDebug === "true" ? DEBUG_SCRIPT_URL : SCRIPT_URL;
   const dataAttributes = await createDataAttributes();
   const attrString = dataAttributes ? `\n    ${dataAttributes}` : "";
+  const apiUrlAttr = customApiUrl ? `\n    data-api-url="${customApiUrl}"` : "";
+  const disabledAttr =
+    isDisabled === "true" ? `\n    data-disabled="true"` : "";
+
+  const samplingRate = await framer.getPluginData(
+    `${SETTING_PREFIX}samplingRate`
+  );
+  const skipPatterns = await framer.getPluginData(
+    `${SETTING_PREFIX}skipPatterns`
+  );
+  const maskPatterns = await framer.getPluginData(
+    `${SETTING_PREFIX}maskPatterns`
+  );
+  const samplingAttr =
+    samplingRate && samplingRate !== "1"
+      ? `\n    data-sampling-rate="${samplingRate}"`
+      : "";
+  const skipAttr = skipPatterns
+    ? `\n    data-skip-patterns='${skipPatterns}'`
+    : "";
+  const maskAttr = maskPatterns
+    ? `\n    data-mask-patterns='${maskPatterns}'`
+    : "";
 
   return `<script
     src="${scriptUrl}"
-    data-client-id="${clientId}"${attrString}
+    data-client-id="${clientId}"${apiUrlAttr}${disabledAttr}${samplingAttr}${skipAttr}${maskAttr}${attrString}
     crossorigin="anonymous"
     async
 ></script>`;
