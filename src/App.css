@@ -35,7 +35,13 @@ main {
   padding: 6px 0;
 }
 
-.option-label {
+.option-row-bordered {
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--framer-color-divider);
+}
+
+.label-tooltip {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -43,8 +49,12 @@ main {
   color: var(--framer-color-text);
 }
 
-.option-label.disabled {
+.label-tooltip.disabled {
   opacity: 0.5;
+}
+
+.input-group .label-tooltip {
+  margin-bottom: 6px;
 }
 
 .info-icon {
@@ -55,43 +65,11 @@ main {
   flex-shrink: 0;
 }
 
-.status-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 11px;
-  color: var(--framer-color-text-secondary);
-}
-
-.status-indicator {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: 500;
-}
-
-.status-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--framer-color-text-tertiary);
-}
-
-.status-dot.active {
-  background: #22c55e;
-}
-
-.divider {
-  height: 1px;
-  background: var(--framer-color-divider);
-  margin: 8px 0;
-}
-
 .scroll-area {
   flex: 1;
   overflow-y: auto;
   margin: 0 -15px;
-  padding: 0 15px 0 15px;
+  padding: 0 15px;
   scrollbar-width: thin;
   scrollbar-color: var(--framer-color-text-tertiary) transparent;
 }
@@ -121,8 +99,91 @@ main {
   margin-bottom: 0;
 }
 
+.section-hint {
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--framer-color-text-secondary);
+  margin: 0 0 8px;
+}
+
+.components-card {
+  border: 1px solid var(--framer-color-divider);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.components-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.components-list > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  font-size: 12px;
+}
+
+.components-list > li + li {
+  border-top: 1px solid var(--framer-color-divider);
+}
+
+.components-name {
+  color: var(--framer-color-text);
+  font-weight: 500;
+}
+
+.components-desc {
+  color: var(--framer-color-text-tertiary);
+  font-size: 11px;
+  text-align: right;
+}
+
+.components-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--framer-color-divider);
+  background: var(--framer-color-bg-tertiary);
+}
+
+.components-footer-hint {
+  font-size: 11px;
+  color: var(--framer-color-text-secondary);
+}
+
+.components-remove {
+  width: auto;
+  height: 24px;
+  padding: 0 10px;
+  font-size: 11px;
+  background: transparent;
+  color: var(--framer-color-text-secondary);
+  border: 1px solid var(--framer-color-divider);
+}
+
+.components-remove:hover:not(:disabled) {
+  color: var(--framer-color-text);
+  background: var(--framer-color-bg);
+}
+
+.components-install {
+  flex: 1;
+  width: auto;
+  height: 28px;
+}
+
 .input-group {
   margin-bottom: 12px;
+}
+
+.input-group:last-child {
+  margin-bottom: 0;
 }
 
 .input-label {
@@ -133,15 +194,13 @@ main {
   margin-bottom: 6px;
 }
 
-.self-hosted-section {
-  margin-bottom: 12px;
+.collapsible {
   border: 1px solid var(--framer-color-divider);
-  box-sizing: border-box;
-  border-radius: 10px;
+  border-radius: 8px;
   overflow: hidden;
 }
 
-.self-hosted-toggle {
+.collapsible-toggle {
   width: 100%;
   display: flex;
   align-items: center;
@@ -153,38 +212,59 @@ main {
   font-size: 12px;
   font-weight: 500;
   color: var(--framer-color-text);
-  transition: background 0.2s ease;
+  transition: background 0.15s ease;
 }
 
-.self-hosted-toggle:hover {
+.collapsible-toggle:hover {
   background: var(--framer-color-bg-tertiary);
 }
 
-.toggle-arrow {
-  font-size: 10px;
+.collapsible-caret {
   color: var(--framer-color-text-tertiary);
   transition: transform 0.2s ease;
 }
 
-.toggle-arrow.expanded {
+.collapsible-caret.expanded {
   transform: rotate(180deg);
 }
 
-.self-hosted-content {
+.collapsible-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.2s ease;
+}
+
+.collapsible-panel.open {
+  grid-template-rows: 1fr;
+}
+
+.collapsible-content {
+  overflow: hidden;
+  padding: 0 12px;
+  transition: padding 0.2s ease;
+}
+
+.collapsible-panel.open > .collapsible-content {
   padding: 12px;
 }
 
 .footer {
+  display: flex;
+  gap: 8px;
   padding-top: 12px;
   border-top: 1px solid var(--framer-color-divider);
   margin-top: auto;
 }
 
-.footer-hint {
-  font-size: 11px;
-  color: var(--framer-color-text-tertiary);
-  text-align: center;
-  margin-top: 8px;
+.footer > button:first-child {
+  flex: 1;
+  width: auto;
+}
+
+.pause-button {
+  flex: 0 0 auto;
+  width: auto;
+  padding: 0 12px;
 }
 
 .tooltip-large {

@@ -21,7 +21,7 @@ body,
   --framer-color-text: #1a1a1a;
   --framer-color-text-secondary: #666;
   --framer-color-text-tertiary: #999;
-  --framer-color-tint: #0099ff;
+  --framer-color-tint: #453c7c;
   --framer-color-border: #e5e5e5;
   --framer-color-divider: #e5e5e5;
   --tooltip-bg: #fff;
@@ -38,7 +38,7 @@ body[data-framer-theme="dark"],
   --framer-color-text: #fff;
   --framer-color-text-secondary: #999;
   --framer-color-text-tertiary: #666;
-  --framer-color-tint: #0099ff;
+  --framer-color-tint: #6b5ca5;
   --framer-color-border: #333;
   --framer-color-divider: #333;
   --tooltip-bg: #333;
@@ -54,6 +54,7 @@ body[data-framer-theme="dark"],
     --framer-color-text: #fff;
     --framer-color-text-secondary: #999;
     --framer-color-text-tertiary: #666;
+    --framer-color-tint: #6b5ca5;
     --framer-color-border: #333;
     --framer-color-divider: #333;
     --tooltip-bg: #333;

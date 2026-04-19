@@ -8,17 +8,26 @@ const attributeMap: Record<string, string> = {
   outboundLinks: "data-track-outgoing-links",
   interactions: "data-track-interactions",
   performance: "data-track-performance",
-  scrollDepth: "data-track-scroll-depth",
   webVitals: "data-track-web-vitals",
   errors: "data-track-errors",
+  usePixel: "data-use-pixel",
+  ignoreBotDetection: "data-ignore-bot-detection",
 };
 
-const DEFAULT_CDN_URL = "https://cdn.databuddy.cc/databuddy.js";
+const SCRIPT_URL = "https://cdn.databuddy.cc/databuddy.js";
+const DEBUG_SCRIPT_URL = "https://cdn.databuddy.cc/databuddy-debug.js";
 const DEFAULT_DASHBOARD_URL = "https://app.databuddy.cc/websites";
 
-export async function getDatabuddyScriptUrl(): Promise<string> {
-  const customUrl = await framer.getPluginData(`${SETTING_PREFIX}customCdnUrl`);
-  return customUrl || DEFAULT_CDN_URL;
+export function isValidHttpUrl(value: string): boolean {
+  if (!value) {
+    return true;
+  }
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
 }
 
 export async function getDatabuddyDashboardUrl(): Promise<string> {
@@ -41,6 +50,19 @@ async function createDataAttributes(): Promise<string> {
   return attributes.join("\n    ");
 }
 
+function escapeAttr(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function attr(name: string, value: string): string {
+  return `\n    ${name}="${escapeAttr(value)}"`;
+}
+
 export async function createScript(): Promise<string> {
   const clientId =
     (await framer.getPluginData(`${SETTING_PREFIX}clientId`)) ?? "";
@@ -49,13 +71,45 @@ export async function createScript(): Promise<string> {
     return "";
   }
 
-  const scriptUrl = await getDatabuddyScriptUrl();
+  const customApiUrl = await framer.getPluginData(
+    `${SETTING_PREFIX}customApiUrl`
+  );
+  const isDisabled = await framer.getPluginData(`${SETTING_PREFIX}disabled`);
+  const isDebug = await framer.getPluginData(`${SETTING_PREFIX}debug`);
+  const scriptUrl = isDebug === "true" ? DEBUG_SCRIPT_URL : SCRIPT_URL;
   const dataAttributes = await createDataAttributes();
   const attrString = dataAttributes ? `\n    ${dataAttributes}` : "";
 
+  const samplingRaw = await framer.getPluginData(
+    `${SETTING_PREFIX}samplingRate`
+  );
+  const samplingNumber = samplingRaw ? Number(samplingRaw) : Number.NaN;
+  const includeSampling =
+    Number.isFinite(samplingNumber) &&
+    samplingNumber >= 0 &&
+    samplingNumber < 1;
+
+  const skipPatterns = await framer.getPluginData(
+    `${SETTING_PREFIX}skipPatterns`
+  );
+  const maskPatterns = await framer.getPluginData(
+    `${SETTING_PREFIX}maskPatterns`
+  );
+
+  const apiUrlAttr =
+    customApiUrl && isValidHttpUrl(customApiUrl)
+      ? attr("data-api-url", customApiUrl)
+      : "";
+  const disabledAttr =
+    isDisabled === "true" ? `\n    data-disabled="true"` : "";
+  const samplingAttr = includeSampling
+    ? attr("data-sampling-rate", String(samplingNumber))
+    : "";
+  const skipAttr = skipPatterns ? attr("data-skip-patterns", skipPatterns) : "";
+  const maskAttr = maskPatterns ? attr("data-mask-patterns", maskPatterns) : "";
+
   return `<script
-    src="${scriptUrl}"
-    data-client-id="${clientId}"${attrString}
+    src="${scriptUrl}"${attr("data-client-id", clientId)}${apiUrlAttr}${disabledAttr}${samplingAttr}${skipAttr}${maskAttr}${attrString}
     crossorigin="anonymous"
     async
 ></script>`;

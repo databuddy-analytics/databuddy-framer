@@ -7,7 +7,16 @@ const SETTING_PREFIX = "databuddy-";
 export type Settings = Record<string, string | null>;
 
 function getAllOptionIds(): string[] {
-  const ids: string[] = ["clientId", "customDashboardUrl", "customCdnUrl"];
+  const ids: string[] = [
+    "clientId",
+    "customDashboardUrl",
+    "customApiUrl",
+    "debug",
+    "disabled",
+    "samplingRate",
+    "skipPatterns",
+    "maskPatterns",
+  ];
 
   const categories = Object.values(trackingOptions) as TrackingFields[][];
   for (const category of categories) {
@@ -35,6 +44,9 @@ export async function saveSetting(
   id: string,
   value: string | null
 ): Promise<void> {
+  if (!framer.isAllowedTo("setPluginData")) {
+    return;
+  }
   await framer.setPluginData(`${SETTING_PREFIX}${id}`, value);
 }
 
