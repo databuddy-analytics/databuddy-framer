@@ -12,7 +12,7 @@ import {
 } from "./components/ui/tooltip";
 import { useCustomCode } from "./hooks/use-custom-code";
 import {
-  getDatabuddyDashboardUrl,
+  DATABUDDY_DASHBOARD_URL,
   removeScript,
   updateScript,
 } from "./lib/script";
@@ -114,9 +114,8 @@ export function App() {
   const customCode = useCustomCode();
   const [settings, setSettings] = useState<Settings | null>(null);
   const [clientId, setClientId] = useState("");
-  const [customDashboardUrl, setCustomDashboardUrl] = useState("");
   const [customCdnUrl, setCustomCdnUrl] = useState("");
-  const [showSelfHosted, setShowSelfHosted] = useState(false);
+  const [showAdvanced, setShowAdvanced] = useState(false);
 
   const isLoading = !customCode || settings === null;
   const isInstalled = customCode?.headEnd?.html != null;
@@ -125,7 +124,6 @@ export function App() {
     loadSettings().then((s) => {
       setSettings(s);
       setClientId(s.clientId ?? "");
-      setCustomDashboardUrl(s.customDashboardUrl ?? "");
       setCustomCdnUrl(s.customCdnUrl ?? "");
     });
   }, []);
@@ -153,17 +151,6 @@ export function App() {
     [isInstalled]
   );
 
-  const handleCustomDashboardUrlChange = useCallback(
-    async (value: string) => {
-      setCustomDashboardUrl(value);
-      await saveSetting("customDashboardUrl", value || null);
-      if (isInstalled) {
-        await updateScript();
-      }
-    },
-    [isInstalled]
-  );
-
   const handleCustomCdnUrlChange = useCallback(
     async (value: string) => {
       setCustomCdnUrl(value);
@@ -183,9 +170,8 @@ export function App() {
     }
   }, [isInstalled]);
 
-  const handleOpenDashboard = useCallback(async () => {
-    const dashboardUrl = await getDatabuddyDashboardUrl();
-    window.open(`${dashboardUrl}/${clientId}`, "_blank");
+  const handleOpenDashboard = useCallback(() => {
+    window.open(`${DATABUDDY_DASHBOARD_URL}/${clientId}`, "_blank");
   }, [clientId]);
 
   if (isLoading) {
@@ -236,55 +222,21 @@ export function App() {
           <div className="section-header">
             <span className="section-title">Misc</span>
           </div>
-          <div className="self-hosted-section">
+          <div className="advanced-section">
             <button
-              className="self-hosted-toggle"
-              onClick={() => setShowSelfHosted(!showSelfHosted)}
+              className="advanced-toggle"
+              onClick={() => setShowAdvanced(!showAdvanced)}
               type="button"
             >
-              <span>Self-Hosted Options</span>
+              <span>Advanced</span>
               <span
-                className={`toggle-arrow ${showSelfHosted ? "expanded" : ""}`}
+                className={`toggle-arrow ${showAdvanced ? "expanded" : ""}`}
               >
                 ▼
               </span>
             </button>
-            {showSelfHosted && (
-              <div className="self-hosted-content">
-                <div className="input-group">
-                  <label className="input-label" htmlFor="customDashboardUrl">
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "4px",
-                      }}
-                    >
-                      <span>Dashboard URL</span>
-                      <Tooltip>
-                        <TooltipTrigger
-                          render={<InfoIcon className="info-icon" />}
-                        />
-                        <TooltipContent className="tooltip-large" side="top">
-                          <p>
-                            Custom dashboard URL for self-hosted Databuddy
-                            instances. Leave empty to use the default hosted
-                            dashboard.
-                          </p>
-                        </TooltipContent>
-                      </Tooltip>
-                    </div>
-                  </label>
-                  <input
-                    id="customDashboardUrl"
-                    onChange={(e) =>
-                      handleCustomDashboardUrlChange(e.target.value)
-                    }
-                    placeholder="https://app.databuddy.cc/websites"
-                    type="url"
-                    value={customDashboardUrl}
-                  />
-                </div>
+            {showAdvanced && (
+              <div className="advanced-content">
                 <div className="input-group">
                   <label className="input-label" htmlFor="customCdnUrl">
                     <div
@@ -294,15 +246,15 @@ export function App() {
                         gap: "4px",
                       }}
                     >
-                      <span>CDN URL</span>
+                      <span>Script URL</span>
                       <Tooltip>
                         <TooltipTrigger
                           render={<InfoIcon className="info-icon" />}
                         />
                         <TooltipContent className="tooltip-large" side="top">
                           <p>
-                            Custom CDN URL for the Databuddy tracking script.
-                            Leave empty to use the default CDN.
+                            Load the tracking script from your own URL. Leave
+                            empty to use Databuddy's CDN.
                           </p>
                         </TooltipContent>
                       </Tooltip>

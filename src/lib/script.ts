@@ -14,18 +14,11 @@ const attributeMap: Record<string, string> = {
 };
 
 const DEFAULT_CDN_URL = "https://cdn.databuddy.cc/databuddy.js";
-const DEFAULT_DASHBOARD_URL = "https://app.databuddy.cc/websites";
+export const DATABUDDY_DASHBOARD_URL = "https://app.databuddy.cc/websites";
 
 export async function getDatabuddyScriptUrl(): Promise<string> {
   const customUrl = await framer.getPluginData(`${SETTING_PREFIX}customCdnUrl`);
   return customUrl || DEFAULT_CDN_URL;
-}
-
-export async function getDatabuddyDashboardUrl(): Promise<string> {
-  const customUrl = await framer.getPluginData(
-    `${SETTING_PREFIX}customDashboardUrl`
-  );
-  return customUrl || DEFAULT_DASHBOARD_URL;
 }
 
 async function createDataAttributes(): Promise<string> {

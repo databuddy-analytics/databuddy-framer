@@ -133,7 +133,7 @@ main {
   margin-bottom: 6px;
 }
 
-.self-hosted-section {
+.advanced-section {
   margin-bottom: 12px;
   border: 1px solid var(--framer-color-divider);
   box-sizing: border-box;
@@ -141,7 +141,7 @@ main {
   overflow: hidden;
 }
 
-.self-hosted-toggle {
+.advanced-toggle {
   width: 100%;
   display: flex;
   align-items: center;
@@ -156,7 +156,7 @@ main {
   transition: background 0.2s ease;
 }
 
-.self-hosted-toggle:hover {
+.advanced-toggle:hover {
   background: var(--framer-color-bg-tertiary);
 }
 
@@ -170,7 +170,7 @@ main {
   transform: rotate(180deg);
 }
 
-.self-hosted-content {
+.advanced-content {
   padding: 12px;
 }
 
