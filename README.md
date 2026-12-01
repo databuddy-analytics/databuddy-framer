@@ -1,6 +1,6 @@
 # Databuddy Analytics Framer Plugin
 
-Databuddy is a fully open-source, GDPR and CCPA compliant analytics tool that puts privacy first.
+Databuddy is a hosted, GDPR and CCPA compliant analytics tool that puts privacy first.
 
 ## Why choose Databuddy?
 
